@@ -5,7 +5,8 @@ export const app = $state({
   info: null, // get_state()
   job: null, // last job event
   toast: null,
-  view: "library",
+  view: "categories",
+  onboarding: false, // first run: show the welcome steps instead of the app shell
   query: "", // text search
   categories: [],
   version: 0, // bump to make views reload after edits / jobs
@@ -13,7 +14,9 @@ export const app = $state({
 
 export async function refresh() {
   try {
+    const first = !app.info;
     app.info = await api.state();
+    if (first) app.onboarding = !app.info.overview.sources.length && !app.info.job;
     app.categories = await api.categories();
   } catch (e) {
     toast(String(e), true);

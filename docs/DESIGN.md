@@ -2,10 +2,10 @@
 
 ## Goals / constraints
 
-- A friend's photo folder is a mess. They want it organised **without typing anything**.
+- Organise a large, unstructured photo collection **without requiring any typing**: no prompts, no manual tagging.
 - **Never move or modify originals.** Organisation lives in SQLite; "export" copies/hard-links into a user-chosen PATH and never overwrites.
 - **CPU first.** GPU is an optional build feature. Model size is user-selectable (Lite / Standard / Pro).
-- **We cannot see the real photos.** Taxonomy and thresholds were tuned on public datasets, and the app exposes the knobs that matter (face-grouping strictness, per-photo category override).
+- **Tuned without access to users' photos.** Taxonomy and thresholds were tuned on public datasets, and the app exposes the settings that matter (face-grouping strictness, per-photo category override).
 
 ## Auto-categories: zero-shot CLIP/SigLIP2 against a fixed taxonomy
 

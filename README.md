@@ -1,90 +1,176 @@
-# Photo Organizer — จัดรูปอัตโนมัติ (ทำงานในเครื่อง)
+# Photo Organizer
 
-โปรแกรมเดสก์ท็อป (Tauri) สำหรับจัดโฟลเดอร์รูปที่รก ๆ ให้อัตโนมัติ
+A desktop application that organises large, unstructured photo collections automatically and entirely on the local machine. It sorts photos into categories, groups faces by person, and supports searching photos with natural-language queries in Thai or English. It never moves, modifies, or deletes the original files.
 
-- **จัดหมวดให้เอง** — ไม่ต้องพิมพ์อะไร: ภาพหน้าจอ, เอกสาร/ใบเสร็จ, อาหาร, ทะเล, สัตว์เลี้ยง, วัด/สถานที่ท่องเที่ยว ฯลฯ (21 หมวด + "อื่นๆ")
-- **จับกลุ่มหน้าคน** — รวมรูปของคนเดียวกันไว้ด้วยกัน ตั้งชื่อ / รวมกลุ่ม / เอาหน้าที่ผิดออกได้
-- **ค้นรูปด้วยคำ** ภาษาไทยหรืออังกฤษ เช่น "หมาที่ทะเล", "ใบเสร็จ", หรือผสมชื่อคน "แม่ ทะเล" (โหมดมาตรฐาน/แม่นสุด · ดาวน์โหลดตัวค้นหาเพิ่ม 1.1 GB ครั้งเดียว)
-- **อัลบั้ม** ของตัวเอง, หา **รูปซ้ำ**, เปิดรูป **HEIC** จาก iPhone ได้
-- **ไม่ย้าย/แก้/ลบไฟล์ต้นฉบับ** — การจัดทั้งหมดอยู่ในฐานข้อมูลของโปรแกรม ถ้าอยากได้เป็นโฟลเดอร์จริงใช้ "ส่งออกไปโฟลเดอร์" (คัดลอกหรือฮาร์ดลิงก์ไปยัง PATH ที่เลือก ไม่เขียนทับ)
-- **ใช้ CPU ได้** — GPU เป็นตัวเลือก; รูปไม่ถูกส่งออกจากเครื่อง (เน็ตใช้แค่ดาวน์โหลดโมเดลครั้งแรก)
+The user interface is in Thai. The application is built with [Tauri 2](https://tauri.app), Svelte 5 and a Rust core that runs ONNX models through ONNX Runtime.
 
-## โมเดล (โหลดจาก Hugging Face ตอนใช้ครั้งแรก, ตรวจ sha256)
+## Features
 
-| โหมด | จัดหมวด | หน้าคน | ดาวน์โหลด | ความเร็ว CPU* |
+- **Automatic categorisation.** Every photo is assigned to one of 21 categories without any user input. Categories include screenshots, documents and receipts, food, beaches, pets, landmarks and temples, plus an "Other" fallback. Categories can be renamed or hidden, and individual photos can be reassigned.
+- **Face grouping.** Faces are detected and clustered by person. Users can name people, merge groups and remove misassigned faces. Manual corrections are preserved when photos are re-indexed or regrouped.
+- **Text search.** Queries such as "หมาที่ทะเล" ("a dog at the beach") or "receipt" are matched against image content. A query can also contain a person's name, for example "แม่ ทะเล" ("Mum, beach"). It then returns that person's photos ranked by the remaining terms.
+- **Albums and duplicates.** Users can create their own albums. Byte-identical duplicate files are detected and listed.
+- **HEIC support.** iPhone photos (HEIC/HEIF) are decoded natively, with correct orientation and EXIF metadata.
+- **Non-destructive by design.** All organisation is stored in the application's database. *Export to folder* copies or hard-links photos into real folders at a chosen location, and it never overwrites existing files.
+- **Private and offline.** All processing runs on the local CPU, and a GPU is optional. The network is used only to download models from Hugging Face on first use. Every downloaded file is verified against a SHA-256 checksum.
+
+## Installation
+
+Windows installers are published on the [Releases](../../releases) page:
+
+| File | Description |
+|---|---|
+| `Photo Organizer_<version>_x64-setup.exe` | Recommended. Per-user installer, no administrator rights required. |
+| `Photo Organizer_<version>_x64_en-US.msi` | MSI package, for managed deployments. |
+
+The installers are not code-signed. Windows SmartScreen may show "Windows protected your PC". Select **More info**, then **Run anyway**.
+
+**Requirements:**
+- Windows 10 or 11 (x64) with the Microsoft Edge WebView2 runtime, which is included in Windows 11.
+- About 1 GB of free disk space for the default models, plus about 1.1 GB more if text search is enabled.
+- An internet connection on first use, to download the models.
+
+macOS and Linux builds can be produced from source (see [Building from source](#building-from-source)).
+
+## Getting started
+
+On first launch, a three-step setup screen appears:
+
+1. **Choose photo folders.** Select one or more folders. Subfolders are included.
+2. **Choose an accuracy level.** *Standard* is recommended for most computers (see [Models](#models)).
+3. **Start.** The application downloads the models on first run and then analyses the photos. Results appear progressively while indexing runs, at roughly 4–5 minutes per 1,000 photos on a modern CPU.
+
+After setup, the sidebar is organised as follows:
+
+| Menu (Thai) | Meaning | Purpose |
+|---|---|---|
+| หมวดหมู่ | Categories | Browse photos by automatic category |
+| บุคคล | People | Name people, merge groups, review faces |
+| อัลบั้ม | Albums | User-defined albums |
+| รูปทั้งหมด | All photos | Every photo, newest first |
+| เพิ่มเติม → รูปซ้ำ | More → Duplicates | Byte-identical duplicates |
+| เพิ่มเติม → ส่งออกไปโฟลเดอร์ | More → Export to folder | Copy categories, people or albums into real folders |
+| โฟลเดอร์รูป | Photo folders | Add or remove source folders, scan for new photos |
+| ตั้งค่า | Settings | Accuracy level, CPU/GPU, face-grouping strictness |
+
+The search box at the top of the sidebar provides text search. The first search asks to download the text encoder (1.1 GB, one time only).
+
+### Correcting results
+
+- **Wrong category:** open the photo and choose another category, or select several photos and use "Move to category".
+- **One person split into several groups:** in *People*, select the groups and choose *Merge*.
+- **Wrong face in a group:** open the person, switch to the *Check faces* tab, and remove the face.
+- **Groups too fragmented or too merged:** adjust the face-grouping slider in *Settings* and choose *Regroup*. Names and manual corrections are kept.
+
+## Models
+
+Models are downloaded from Hugging Face on first use and verified by SHA-256 checksum.
+
+| Level | Categories and search | Faces | Download | CPU speed\* |
 |---|---|---|---|---|
-| เบา | `immich-app/ViT-B-32__openai` | `immich-app/buffalo_s` | ~350 MB | เร็วสุด |
-| **มาตรฐาน (ค่าเริ่มต้น)** | `immich-app/ViT-B-16-SigLIP2__webli` | `immich-app/buffalo_l` | ~540 MB | ~0.26 วินาที/รูป |
-| แม่นสุด | `immich-app/ViT-L-16-SigLIP2-384__webli` | `immich-app/antelopev2` | ~1.5 GB | ~1 วินาที/รูป (แนะนำ GPU) |
+| Lite | `immich-app/ViT-B-32__openai` | `immich-app/buffalo_s` | ~350 MB | fastest |
+| **Standard (default)** | `immich-app/ViT-B-16-SigLIP2__webli` | `immich-app/buffalo_l` | ~540 MB | ~0.26 s per photo |
+| Pro | `immich-app/ViT-L-16-SigLIP2-384__webli` | `immich-app/antelopev2` | ~1.5 GB | ~1 s per photo (GPU recommended) |
 
-\* วัดบน CPU 12 เธรด (release build) รวมถอดรหัสรูป + จัดหมวด + หาหน้า — รูป 10,000 รูปประมาณ 45 นาที (ทำครั้งเดียว ครั้งถัดไปทำเฉพาะรูปใหม่)
+\* Measured on a 12-thread CPU with a release build, including decoding, categorisation and face analysis. A 10,000-photo library takes about 45 minutes. Later runs process only new or changed files.
 
-ผลทดสอบบนชุดข้อมูลสาธารณะ (ไม่มีรูปจริงของผู้ใช้ — ดู [docs/DESIGN.md](docs/DESIGN.md)):
-- จัดหมวด 21 หมวด, 488 รูป: Lite 68% · Standard 79.1% · Pro 79.5% (ส่วนที่ "ผิด" จำนวนมากเป็นกรณีกำกวม เช่น เด็ก vs ภาพบุคคล, ท้องฟ้าเหนือทะเล vs ทะเล)
-- จับกลุ่มหน้า (LFW 60 คน + 80 คนแปลกหน้า): กลุ่มถูกคน 99.7%, ไม่แยกคนเดียวกันเป็นหลายกลุ่ม 59/60 คน
-- ค้นด้วยคำ (19 คำค้น, 10 รูปแรกตรงกี่รูป): มาตรฐาน ไทย 66% / อังกฤษ 76% · แม่นสุด ไทย 61% / อังกฤษ 72% · โหมดเบาเข้าใจภาษาไทยไม่ได้ (6%) จึงปิดการค้นด้วยคำไว้
+Text search requires the matching text encoder. It is available for Standard (1.16 GB) and Pro (2.30 GB). It is disabled for Lite, because the CLIP B/32 encoder does not understand Thai.
 
-> ⚠️ โมเดลหน้าคนของ InsightFace (buffalo_*, antelopev2) อนุญาตเฉพาะการใช้งานส่วนตัว/ไม่เชิงพาณิชย์ ถ้าจะขายหรือแจกเชิงพาณิชย์ต้องเปลี่ยนเป็นโมเดลอื่น (เช่น YuNet + SFace ของ OpenCV)
+### Accuracy
 
-## สร้างตัวติดตั้งให้เพื่อน
+All figures were measured on public datasets. See [docs/DESIGN.md](docs/DESIGN.md) for methodology.
 
-**วิธีง่ายสุด (ไม่ต้องมี Windows):** push repo ขึ้น GitHub แล้วรัน workflow **build installers** (Actions → Run workflow)
-จะได้ไฟล์ `.msi`/`.exe` (Windows), `.dmg` (Mac), `.deb`/`.AppImage` (Linux) ใน Artifacts
+| Task | Lite | Standard | Pro |
+|---|---|---|---|
+| Categorisation (21 classes, 488 images) | 68.0 % | 79.1 % | 79.5 % |
+| Text search, precision@10, Thai / English (19 queries) | — | 66 % / 76 % | 61 % / 72 % |
 
-**ทดสอบบน Windows 11 จริงแล้ว** (VS Build Tools 2022 + Rust 1.100 + Node 22): `npm run tauri build` ใช้เวลา ~7 นาที ได้ `…-setup.exe` (10.6 MB, ติดตั้งแบบรายผู้ใช้ ไม่ต้องใช้สิทธิ์ admin) และ `.msi` (24 MB)
-ทดสอบแล้วว่า: ติดตั้ง/มีทางลัดใน Start menu · โหลดโมเดลเอง · โฟลเดอร์และไฟล์ชื่อไทย · HEIC · ค้นด้วยคำ · ส่งออก (ชื่อหมวดที่มี `/` จะกลายเป็น `_`) — 947 รูปใช้ ~4.6 นาทีรวมดาวน์โหลดโมเดล 540 MB บน VM 8 คอร์
+Face grouping with the Standard model (LFW: 60 identities plus 80 distractors) reached 99.7 % group purity. 59 of the 60 identities were kept in a single group.
 
-**build เองบนเครื่องนั้น ๆ:** ต้องมี Rust + Node 22 (+ [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/))
+Many remaining categorisation "errors" are genuinely ambiguous cases, such as children versus portraits, or sky over the sea versus beach.
+
+### Licensing note
+
+The InsightFace face models (`buffalo_*`, `antelopev2`) are licensed for **non-commercial use only**. Commercial distribution requires replacing them with a permissively licensed alternative, such as OpenCV's YuNet and SFace.
+
+## Building from source
+
+**Prerequisites:**
+- Rust (stable) and Node.js 22.
+- The [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. On Windows this means Visual Studio Build Tools 2022 with the C++ workload, and WebView2.
 
 ```bash
 npm install
-npm run tauri build            # CPU (ใช้ได้ทุกเครื่อง)
-npm run tauri build -- --features directml   # Windows + GPU ทุกยี่ห้อ (ทดลอง)
-npm run tauri build -- --features cuda       # NVIDIA (ต้องมี CUDA/cuDNN ในเครื่อง)
+npm run tauri build                              # CPU build (portable)
+npm run tauri build -- --features directml       # Windows, any GPU (experimental)
+npm run tauri build -- --features cuda           # NVIDIA, requires CUDA and cuDNN
 ```
 
-## พัฒนา
+Installers are written to `target/release/bundle/`. On Windows, a clean release build takes about 7 minutes. It produces an NSIS installer (~11 MB) and an MSI package (~24 MB).
+
+The GitHub Actions workflow `.github/workflows/build.yml` builds installers for Windows, macOS and Linux. It runs when a `v*` tag is pushed, or manually. It attaches the installers to a draft release.
+
+### Platform status
+
+| Platform | Status |
+|---|---|
+| Windows 11 x64 | Build, installation and end-to-end use verified. This covered model download, Thai folder and file names, HEIC, text search and export. |
+| Linux x64 | Development platform. Verified end to end. |
+| macOS | Builds through CI. Not yet tested by hand. |
+
+## Development
 
 ```bash
 npm install
-PHOTOCORE_MODELS=$PWD/.models npm run tauri dev   # ใช้โมเดลที่โหลดไว้แล้วใน .models/ แทนการโหลดใหม่
+PHOTOCORE_MODELS=$PWD/.models npm run tauri dev   # reuse models already present in .models/
 cargo test -p photocore
 ```
 
-โครงสร้าง:
+### Project structure
 
 ```
-crates/photocore/        Rust core (ไม่ขึ้นกับ UI)
-  clip.rs                จัดหมวด (CLIP/SigLIP2 zero-shot กับ embedding หมวดที่คำนวณไว้แล้ว)
-  face.rs                SCRFD หาหน้า + จัดหน้าตรง 5 จุด + ArcFace embedding
-  cluster.rs / people.rs DBSCAN จับกลุ่ม + กฎรักษาการแก้ไขของผู้ใช้
-  indexer.rs             สแกนโฟลเดอร์ + ไปป์ไลน์ถอดรหัสขนาน/รันโมเดล
-  export.rs              ส่งออก (คัดลอก/ฮาร์ดลิงก์, ไม่เขียนทับ)
-  bin/photocore.rs       CLI สำหรับวัดผล: eval-cats, eval-faces, library
-src-tauri/               Tauri commands (บาง ๆ ครอบ photocore)
-src/                     หน้าจอ Svelte 5
-taxonomy/categories.json รายการหมวด (ชื่อไทย + prompt ภาษาอังกฤษ)
-resources/models.json    รายการโมเดล + sha256 + ค่า threshold
-resources/labels/        embedding ของหมวด (สร้างด้วย tools/build_label_embeddings.py)
-tools/                   สคริปต์ Python: สร้าง label embedding, ดึงชุดทดสอบสาธารณะ
+crates/photocore/        Rust core, independent of the UI
+  clip.rs                zero-shot categorisation against precomputed label embeddings
+  face.rs                SCRFD detection, 5-point alignment, ArcFace embeddings
+  cluster.rs, people.rs  DBSCAN clustering and rules that preserve user corrections
+  search.rs              text search: query parsing, SigLIP2 text encoder, ranking
+  indexer.rs             folder scanning and the parallel decode/inference pipeline
+  imageio.rs             image decoding (including HEIC), EXIF, thumbnails
+  export.rs              export to folders (copy or hard link, never overwrite)
+  bin/photocore.rs       command-line tools: eval-cats, eval-faces, library, search
+src-tauri/               Tauri commands (a thin layer over photocore)
+src/                     Svelte 5 user interface
+taxonomy/categories.json category list (Thai names, English prompts)
+resources/models.json    model registry: files, SHA-256 checksums, thresholds
+resources/labels/        precomputed category embeddings
+tools/                   Python scripts: label embeddings, public benchmark download
 ```
 
-### แก้/เพิ่มหมวด
+### Changing the categories
 
-1. แก้ `taxonomy/categories.json` (เพิ่ม `version` ด้วย)
-2. `python tools/build_label_embeddings.py ViT-B-32__openai ViT-B-16-SigLIP2__webli` (ต้องมี text model ใน `.models/`)
-3. `cargo run --release -p photocore --bin photocore -- eval-cats ViT-B-16-SigLIP2__webli .testdata/cats`
-4. build ใหม่ — โปรแกรมจะจัดหมวดรูปเดิมใหม่จาก embedding ที่เก็บไว้โดยอัตโนมัติ (ไม่ต้องรันโมเดลภาพซ้ำ)
+1. Edit `taxonomy/categories.json` and increment its `version`.
+2. Regenerate the label embeddings. This requires the text models in `.models/`:
+   ```bash
+   python tools/build_label_embeddings.py ViT-B-32__openai ViT-B-16-SigLIP2__webli
+   ```
+3. Evaluate the result:
+   ```bash
+   cargo run --release -p photocore --bin photocore -- eval-cats ViT-B-16-SigLIP2__webli .testdata/cats
+   ```
+4. Rebuild the application. Existing libraries are reclassified from their stored image embeddings, without re-running the image model.
 
-### ชุดทดสอบ
+### Benchmarks
 
 ```bash
-python tools/fetch_benchmark.py cats faces    # → .testdata/ (SUN397, COCO, Food-101, Oxford Pets, CORD, WaveUI, WikiArt, CC3M, LFW)
+python tools/fetch_benchmark.py cats faces   # downloads public datasets into .testdata/
 cargo run --release -p photocore --bin photocore -- eval-faces buffalo_l .testdata/faces
 ```
 
-## ข้อจำกัดตอนนี้
+The benchmark sets draw on SUN397, COCO, Food-101, Oxford-IIIT Pets, CORD, WaveUI, WikiArt, CC3M and LFW.
 
-- ยังไม่รองรับไฟล์ **RAW** จากกล้อง (HEIC จาก iPhone รองรับแล้ว ด้วย `heic-rs` ที่เป็น Rust ล้วน)
-- ค้นด้วยคำ: คำที่โมเดลไม่ค่อยรู้จัก (เช่น ชื่อพันธุ์หมาเป็นภาษาไทย) อาจได้ผลดีกว่าถ้าพิมพ์อังกฤษ ("pug"); คำค้นที่กว้างอาจได้ผลหลายร้อยรูป แต่เรียงจากตรงที่สุดก่อน
-- วิดีโอไม่ถูกจัด
+## Known limitations
+
+- Camera RAW files are not supported.
+- Videos are not indexed.
+- Text search works best with common concepts. Rare or highly specific terms, such as dog breeds written in Thai, often perform better in English ("pug"). Broad queries may return several hundred results, ranked by relevance.
+- Installers are not code-signed.

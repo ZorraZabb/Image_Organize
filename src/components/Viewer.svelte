@@ -1,4 +1,5 @@
 <script>
+  import Icon from "./Icon.svelte";
   import { app, act, categoryName } from "../lib/store.svelte.js";
   import { api, src, bytes, personName } from "../lib/api.js";
 
@@ -60,20 +61,20 @@
         {/each}
       {/if}
     </div>
-    {#if index > 0}<button class="nav prev" onclick={() => index--}>‹</button>{/if}
-    {#if index < items.length - 1}<button class="nav next" onclick={() => index++}>›</button>{/if}
+    {#if index > 0}<button class="nav prev" onclick={() => index--} aria-label="รูปก่อนหน้า"><Icon name="chevron-left" size={28} /></button>{/if}
+    {#if index < items.length - 1}<button class="nav next" onclick={() => index++} aria-label="รูปถัดไป"><Icon name="chevron-right" size={28} /></button>{/if}
   </div>
 
   <aside class="side stack">
-    <div class="row"><b class="grow">{index + 1} / {items.length}</b><button onclick={onclose}>ปิด ✕</button></div>
+    <div class="row"><b class="grow">{index + 1} / {items.length}</b><button onclick={onclose}><Icon name="x" size={14} /> ปิด</button></div>
     {#if d}
       <div class="stack small">
         <div class="path">{d.path}</div>
         <div class="row wrap muted">
-          {#if d.taken_at}<span>📅 {d.taken_at}</span>{/if}
+          {#if d.taken_at}<span class="row" style="gap:4px"><Icon name="calendar" size={14} />{d.taken_at}</span>{/if}
           {#if d.width}<span>{d.width}×{d.height}</span>{/if}
           <span>{bytes(d.size)}</span>
-          {#if d.camera}<span>📷 {d.camera}</span>{/if}
+          {#if d.camera}<span class="row" style="gap:4px"><Icon name="camera" size={14} />{d.camera}</span>{/if}
         </div>
         <div class="row">
           <button onclick={() => api.openPath(d.path)}>เปิดรูป</button>
@@ -85,7 +86,7 @@
         <b>หมวดหมู่</b>
         <select value={d.category ?? ""} onchange={(e) => act(() => api.setPhotoCategory([d.id], e.target.value || null), "ย้ายหมวดแล้ว")}>
           {#each app.categories as c}<option value={c.key}>{c.name}</option>{/each}
-          <option value="">↺ ให้โปรแกรมจัดเอง</option>
+          <option value="">ให้โปรแกรมจัดเอง</option>
         </select>
         <span class="muted small">
           {d.overridden ? "จัดด้วยมือ" : `จัดอัตโนมัติ · มั่นใจ ${Math.round((d.confidence ?? 0) * 100)}%`}
@@ -103,7 +104,7 @@
               <option value="">แก้…</option>
               <option value="__new">+ คนใหม่…</option>
               {#each people as p}{#if p.id !== f.person_id}<option value={p.id}>{personName(p)}</option>{/if}{/each}
-              {#if f.person_id}<option value="__remove">✕ ไม่ใช่คนนี้</option>{/if}
+              {#if f.person_id}<option value="__remove">ไม่ใช่คนนี้</option>{/if}
             </select>
           </div>
         {/each}

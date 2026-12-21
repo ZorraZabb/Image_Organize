@@ -1,4 +1,5 @@
 <script>
+  import Icon from "../components/Icon.svelte";
   import { untrack } from "svelte";
   import { app, act, toast } from "../lib/store.svelte.js";
   import { api, bytes } from "../lib/api.js";
@@ -64,7 +65,7 @@
   {#if status && !status.supported}
     <div class="card note">
       ค้นด้วยคำบรรยายใช้ได้กับโหมด <b>"มาตรฐาน"</b> หรือ <b>"แม่นสุด"</b> เท่านั้น (โหมดเร็วเข้าใจภาษาไทยไม่ได้) —
-      เปลี่ยนได้ที่หน้า <button class="link" onclick={() => (app.view = "library")}>คลังรูป & ตั้งค่า</button>
+      เปลี่ยนได้ที่หน้า <button class="link" onclick={() => (app.view = "settings")}>ตั้งค่า</button>
       <div class="muted small">ระหว่างนี้ค้นด้วยชื่อคนที่ตั้งไว้ได้</div>
     </div>
   {:else if status && !status.installed}
@@ -94,7 +95,7 @@
     <div class="empty">กำลังค้น… (ครั้งแรกอาจใช้เวลาหลายวินาที)</div>
   {:else if result}
     <div class="row wrap summary">
-      {#each result.people as [id, name]}<span class="chip on">☺ {name}</span>{/each}
+      {#each result.people as [id, name]}<span class="chip on row" style="gap:4px"><Icon name="user" size={14} />{name}</span>{/each}
       {#if result.text}<span class="chip on">“{result.text}”</span>{/if}
       {#if result.needs_model && result.text}<span class="muted small">ยังไม่ได้ค้นตามคำ "{result.text}" เพราะยังไม่มีตัวค้นหา</span>{/if}
       {#if searching}<span class="muted small">กำลังค้น…</span>{/if}

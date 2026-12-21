@@ -1,4 +1,5 @@
 <script>
+  import Icon from "./Icon.svelte";
   import { untrack } from "svelte";
   import { app, act, toast } from "../lib/store.svelte.js";
   import { api, src } from "../lib/api.js";
@@ -107,7 +108,7 @@
     <select onchange={moveTo}>
       <option value="">ย้ายไปหมวด…</option>
       {#each app.categories as c}<option value={c.key}>{c.name}</option>{/each}
-      <option value="__auto">↺ ให้โปรแกรมจัดเอง</option>
+      <option value="__auto">ให้โปรแกรมจัดเอง</option>
     </select>
     <select onfocus={loadAlbums} onchange={toAlbum}>
       <option value="">เพิ่มเข้าอัลบั้ม…</option>
@@ -133,7 +134,7 @@
   {#each items as p, i (p.id)}
     <button class={["ph", (selected.has(p.id)) && "sel"]} onclick={(e) => click(i, e)} title={p.path}>
       {#if p.thumb}<img src={src(p.thumb)} alt="" loading="lazy" />{:else}<div class="noimg">…</div>{/if}
-      <span class="check" role="checkbox" aria-checked={selected.has(p.id)} tabindex="-1" onclick={(e) => toggle(p.id, e)} onkeydown={() => {}}>✓</span>
+      <span class="check" role="checkbox" aria-checked={selected.has(p.id)} tabindex="-1" onclick={(e) => toggle(p.id, e)} onkeydown={() => {}}><Icon name="check" size={13} /></span>
     </button>
   {/each}
 </div>

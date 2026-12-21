@@ -1,4 +1,5 @@
 <script>
+  import Icon from "../components/Icon.svelte";
   import { app, act, toast } from "../lib/store.svelte.js";
   import { api, src, personName } from "../lib/api.js";
   import PhotoGrid from "../components/PhotoGrid.svelte";
@@ -114,7 +115,7 @@
       <div class="face" style="background-image:url('{src(p.cover)}')"></div>
     </button>
     <span class="pick" role="checkbox" aria-checked={pick.has(p.id)} tabindex="0" title="เลือกเพื่อรวมกลุ่ม"
-      onclick={(e) => togglePick(p.id, e)} onkeydown={(e) => e.key === " " && togglePick(p.id, e)}>✓</span>
+      onclick={(e) => togglePick(p.id, e)} onkeydown={(e) => e.key === " " && togglePick(p.id, e)}><Icon name="check" size={13} /></span>
     {#if editing === p.id}
       <!-- svelte-ignore a11y_autofocus -->
       <input autofocus value={p.name ?? ""} placeholder="พิมพ์ชื่อ"
@@ -129,7 +130,7 @@
 <div class="page">
   {#if person}
     <div class="header">
-      <button onclick={() => (current = null)}>‹ บุคคล</button>
+      <button onclick={() => (current = null)}><Icon name="chevron-left" size={14} /> บุคคล</button>
       <div class="face hdr" style="background-image:url('{src(person.cover)}')"></div>
       <input class="title" value={person.name ?? ""} placeholder="ยังไม่ตั้งชื่อ — พิมพ์ชื่อที่นี่"
         onchange={(e) => saveName(person, e.target.value)} />
@@ -144,7 +145,7 @@
       <PhotoGrid filter={{ kind: "person", value: person.id }} />
     {:else}
       <p class="muted">เลือกหน้าที่ไม่ใช่คนนี้ แล้วกด "ไม่ใช่คนนี้" หรือย้ายไปคนที่ถูกต้อง</p>
-      {@render faceActions("✕ ไม่ใช่คนนี้")}
+      {@render faceActions("ไม่ใช่คนนี้")}
       {@render faceGrid(faces)}
     {/if}
   {:else}
@@ -170,7 +171,7 @@
 
     <div class="row">
       <button class="link" onclick={() => (showUngrouped = !showUngrouped)}>
-        {showUngrouped ? "▾" : "▸"} หน้าที่ยังไม่ได้จัดกลุ่ม (เจอแค่ไม่กี่รูป หรือโปรแกรมไม่แน่ใจ)
+        <Icon name={showUngrouped ? "chevron-down" : "chevron-right"} size={16} /> หน้าที่ยังไม่ได้จัดกลุ่ม (เจอแค่ไม่กี่รูป หรือโปรแกรมไม่แน่ใจ)
       </button>
     </div>
     {#if showUngrouped}
