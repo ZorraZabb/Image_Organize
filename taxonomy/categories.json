@@ -1,0 +1,292 @@
+{
+  "version": 2,
+  "_comment": "Source of truth for auto-categories. 'th' is shown in the UI, 'prompts' are sent to the CLIP text encoder offline (tools/build_label_embeddings.py). Users never type prompts; they may only rename/hide categories in the app.",
+  "fallback": {
+    "key": "other",
+    "th": "อื่นๆ",
+    "en": "Other"
+  },
+  "categories": [
+    {
+      "key": "screenshot",
+      "th": "ภาพหน้าจอ",
+      "en": "Screenshots",
+      "prompts": [
+        "a screenshot of a mobile phone app",
+        "a screenshot of a chat conversation",
+        "a screenshot of a website",
+        "a screenshot of a social media post",
+        "a screenshot of a computer desktop",
+        "a screenshot of a user interface with buttons and text"
+      ]
+    },
+    {
+      "key": "document",
+      "th": "เอกสาร/ใบเสร็จ",
+      "en": "Documents & receipts",
+      "prompts": [
+        "a photo of a paper document",
+        "a photo of a printed receipt",
+        "a scanned document with text",
+        "a photo of a form with handwriting",
+        "a photo of handwritten notes",
+        "a photo of a bill or invoice",
+        "a photo of a page of a book"
+      ]
+    },
+    {
+      "key": "portrait",
+      "th": "ภาพบุคคล/เซลฟี่",
+      "en": "Portraits & selfies",
+      "prompts": [
+        "a selfie",
+        "a close-up portrait photo of a person",
+        "a photo of a person posing for the camera",
+        "a photo of a man",
+        "a photo of a woman"
+      ]
+    },
+    {
+      "key": "group",
+      "th": "ภาพหมู่",
+      "en": "Group photos",
+      "prompts": [
+        "a group photo of friends",
+        "a group of people posing together",
+        "a family photo",
+        "a photo of many people together"
+      ]
+    },
+    {
+      "key": "kids",
+      "th": "เด็ก",
+      "en": "Kids & babies",
+      "prompts": [
+        "a photo of a baby",
+        "a photo of a toddler",
+        "a photo of a young child",
+        "a photo of kids playing"
+      ]
+    },
+    {
+      "key": "food",
+      "th": "อาหาร/เครื่องดื่ม",
+      "en": "Food & drinks",
+      "prompts": [
+        "a photo of food",
+        "a plate of food on a table",
+        "a photo of a meal at a restaurant",
+        "a photo of a drink",
+        "a cup of coffee",
+        "a photo of a dessert",
+        "a bowl of noodles",
+        "a photo of street food"
+      ]
+    },
+    {
+      "key": "pets",
+      "th": "สัตว์เลี้ยง",
+      "en": "Pets",
+      "prompts": [
+        "a photo of a dog",
+        "a photo of a cat",
+        "a photo of a pet",
+        "a photo of a puppy",
+        "a photo of a kitten"
+      ]
+    },
+    {
+      "key": "animals",
+      "th": "สัตว์",
+      "en": "Animals",
+      "prompts": [
+        "a photo of a wild animal",
+        "a photo of a bird",
+        "a photo of animals at the zoo",
+        "a photo of an elephant",
+        "a photo of farm animals",
+        "a photo of fish in an aquarium"
+      ]
+    },
+    {
+      "key": "beach",
+      "th": "ทะเล/ชายหาด",
+      "en": "Beach & sea",
+      "prompts": [
+        "a photo of a beach",
+        "a photo of the sea",
+        "a photo of a tropical island",
+        "a photo of the ocean and waves",
+        "a photo of a coastline"
+      ]
+    },
+    {
+      "key": "nature",
+      "th": "ธรรมชาติ/ภูเขา",
+      "en": "Nature & mountains",
+      "prompts": [
+        "a photo of mountains",
+        "a photo of a forest",
+        "a photo of a waterfall",
+        "a photo of a lake",
+        "a photo of a river",
+        "a photo of a countryside landscape",
+        "a photo of rice fields",
+        "a photo of a valley"
+      ]
+    },
+    {
+      "key": "sky",
+      "th": "ท้องฟ้า/พระอาทิตย์ตก",
+      "en": "Sky & sunsets",
+      "prompts": [
+        "a photo of a sunset",
+        "a photo of a sunrise",
+        "a photo of the sky with clouds",
+        "a photo of the night sky with stars",
+        "a photo of the moon"
+      ]
+    },
+    {
+      "key": "plants",
+      "th": "ดอกไม้/ต้นไม้",
+      "en": "Flowers & plants",
+      "prompts": [
+        "a photo of flowers",
+        "a photo of a garden",
+        "a photo of a houseplant",
+        "a close-up photo of a flower",
+        "a photo of plants in pots"
+      ]
+    },
+    {
+      "key": "city",
+      "th": "เมือง/ถนน/ตึก",
+      "en": "City & streets",
+      "prompts": [
+        "a photo of a city street",
+        "a photo of tall buildings",
+        "a photo of a city skyline",
+        "a photo of a city at night",
+        "a photo of a road with traffic",
+        "a photo of a building exterior"
+      ]
+    },
+    {
+      "key": "landmark",
+      "th": "วัด/สถานที่ท่องเที่ยว",
+      "en": "Temples & landmarks",
+      "prompts": [
+        "a photo of a buddhist temple",
+        "a photo of a famous landmark",
+        "a photo of a tourist attraction",
+        "a photo of a palace",
+        "a photo of a pagoda",
+        "a photo of a castle",
+        "a photo of a big statue",
+        "a photo of ancient ruins"
+      ]
+    },
+    {
+      "key": "indoor",
+      "th": "ในบ้าน/ห้อง",
+      "en": "Home & rooms",
+      "prompts": [
+        "a photo of the inside of a house",
+        "a photo of a living room",
+        "a photo of a bedroom",
+        "a photo of a kitchen",
+        "a photo of a bathroom",
+        "a photo of a hotel room"
+      ]
+    },
+    {
+      "key": "vehicles",
+      "th": "ยานพาหนะ",
+      "en": "Vehicles",
+      "prompts": [
+        "a photo of a car",
+        "a photo of a motorcycle",
+        "a photo of a bicycle",
+        "a photo of an airplane",
+        "a photo of a train",
+        "a photo of a bus",
+        "a photo of a boat"
+      ]
+    },
+    {
+      "key": "party",
+      "th": "งานเลี้ยง/งานพิธี",
+      "en": "Parties & ceremonies",
+      "prompts": [
+        "a photo of a party",
+        "a photo of a wedding",
+        "a photo of a birthday cake",
+        "a photo of a celebration",
+        "a photo of a graduation ceremony",
+        "a photo of a banquet",
+        "a photo of a bride in a wedding dress",
+        "a photo of a birthday cake with candles",
+        "a photo of people dancing at a party"
+      ]
+    },
+    {
+      "key": "event",
+      "th": "คอนเสิร์ต/อีเวนต์",
+      "en": "Concerts & events",
+      "prompts": [
+        "a photo of a concert",
+        "a photo of a crowd at an event",
+        "a photo of a stage performance",
+        "a photo of fireworks",
+        "a photo of a festival",
+        "a photo of a band playing on stage"
+      ]
+    },
+    {
+      "key": "sports",
+      "th": "กีฬา/ออกกำลังกาย",
+      "en": "Sports & fitness",
+      "prompts": [
+        "a photo of people playing sports",
+        "a photo of a gym",
+        "a photo of someone running",
+        "a photo of a football match",
+        "a photo of someone surfing",
+        "a photo of someone skiing",
+        "a photo of a tennis player",
+        "a photo of gym equipment",
+        "a photo of a fitness center with exercise machines",
+        "a photo of a sports field"
+      ]
+    },
+    {
+      "key": "shopping",
+      "th": "ร้านค้า/ช้อปปิ้ง",
+      "en": "Shops & markets",
+      "prompts": [
+        "a photo of a shop",
+        "a photo of a market",
+        "a photo of a supermarket aisle",
+        "a photo of a clothing store",
+        "a photo of a shopping mall",
+        "a photo of products on shelves"
+      ]
+    },
+    {
+      "key": "graphics",
+      "th": "ภาพกราฟิก/การ์ตูน/มีม",
+      "en": "Graphics, cartoons & memes",
+      "prompts": [
+        "a meme",
+        "a cartoon",
+        "an illustration",
+        "a drawing",
+        "a painting",
+        "a poster with text",
+        "a vector graphic",
+        "an anime picture"
+      ]
+    }
+  ]
+}

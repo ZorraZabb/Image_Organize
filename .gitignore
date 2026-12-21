@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+.models/
+.testdata/
+src-tauri/gen/
+*.part
+release
+__pycache__/
+*.pyc

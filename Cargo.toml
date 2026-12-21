@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["crates/photocore", "src-tauri"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+
+[profile.dev.package."*"]
+opt-level = 3  # image decoding / ndarray are unusably slow unoptimized
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+
+[profile.dev.package.photocore]
+opt-level = 3  # preprocessing / face alignment loops are 10x slower unoptimised

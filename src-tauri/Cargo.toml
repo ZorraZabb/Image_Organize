@@ -1,0 +1,31 @@
+[package]
+name = "photo-organizer"
+description = "Local, offline photo organizer: auto-categories and people"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lib]
+name = "photo_organizer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# GPU builds: cargo tauri build --features directml   (Windows, any GPU)
+#             cargo tauri build --features cuda       (NVIDIA)
+#             cargo tauri build --features coreml     (macOS)
+cuda = ["photocore/cuda"]
+directml = ["photocore/directml"]
+coreml = ["photocore/coreml"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+photocore = { path = "../crates/photocore" }
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+parking_lot = "0.13"
