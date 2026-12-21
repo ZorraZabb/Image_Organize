@@ -1,4 +1,18 @@
-# Photo Organizer
+<p align="center">
+  <img src="src-tauri/icons/128x128@2x.png" width="128" height="128" alt="Photo Organizer icon">
+</p>
+
+<h1 align="center">Photo Organizer</h1>
+
+<p align="center">
+  Automatic, private photo organisation for Windows: categories, face grouping and text search, all on your own computer.
+</p>
+
+<p align="center">
+  <a href="https://github.com/ZorraZabb/Image_Organize/releases/latest"><b>Download the latest release</b></a>
+</p>
+
+---
 
 A desktop application that organises large, unstructured photo collections automatically and entirely on the local machine. It sorts photos into categories, groups faces by person, and supports searching photos with natural-language queries in Thai or English. It never moves, modifies, or deletes the original files.
 
