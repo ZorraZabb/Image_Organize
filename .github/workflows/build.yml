@@ -1,9 +1,9 @@
 name: build installers
 
+# Manual only (Actions -> build installers -> Run workflow). Release installers
+# are currently built locally; the macOS job has not passed yet.
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
 
 # tauri-action creates the (draft) release and uploads installers to it
 permissions:
